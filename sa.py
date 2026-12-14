@@ -1,3 +1,4 @@
+from experiment_results import experiment_args, record_run
 import random
 import numpy as np
 import math
@@ -213,10 +214,9 @@ def simulated_annealing(initial_solution, temperature, cooling_rate,sa_fitness_t
 
         cost_diff = new_fitness - current_fitness
         r=random.random()
-        p=math.exp(-cost_diff * 1.0 / temperature)
-
-        if (cost_diff<0) or (cost_diff > 0 and (r < p)):
+        if cost_diff < 0 or (cost_diff > 0 and r < math.exp(-cost_diff / temperature)):
             current_solution = new_solution
+            current_fitness = new_fitness
 
 
         if current_fitness < best_fitness:
@@ -225,7 +225,7 @@ def simulated_annealing(initial_solution, temperature, cooling_rate,sa_fitness_t
         sa_fitness_track = np.append(sa_fitness_track,current_fitness)
 
 
-        temperature =initial_temperature - i*cooling_rate
+        temperature -= cooling_rate
         i=i+1
         print(i)
 
@@ -234,46 +234,12 @@ def simulated_annealing(initial_solution, temperature, cooling_rate,sa_fitness_t
 
 
     return best_solution,sa_fitness_track
-sa_solutions=np.loadtxt("sa_best_solutions")
-sa_fitness_track=np.loadtxt("sa_fitness_track")
-sa_best_fitness = np.loadtxt("sa_best_fitness")
-for j in range (20) :
-    initial_solution = [Nwt, Npv,N_batt]  # Initial guess for the number of wind turbines and PV panels
 
-    initial_temperature = 10000
-    cooling_rate = 100
-    # Solve the problem using Simulated Annealing
-
-    start_time=time.time()
-    optimal_solution,sa_fitness_track = simulated_annealing(initial_solution, initial_temperature, cooling_rate,sa_fitness_track)
-    end_time = time.time()
-    print(start_time-end_time)
-    print(f"the number of wind turbines is : {optimal_solution[0]}")
-    print(f"the number of Pv panels is : {optimal_solution[1]}")
-    print(f"the number of batteries is : {optimal_solution[2]}")
-    print(objective_function(optimal_solution[0],optimal_solution[1],optimal_solution[2]))
-    sa_best_fitness =np.append(sa_best_fitness,[objective_function(optimal_solution[0],optimal_solution[1],optimal_solution[2])])
-    sa_solutions = np.concatenate((sa_solutions,optimal_solution),axis=0)
-
-
-
-# print(sa_best_fitness)
-# print(sa_fitness_track)
-# print(sa_solutions)
-np.savetxt("sa_best_fitness", sa_best_fitness, delimiter='\n')
-np.savetxt("sa_best_solutions", sa_solutions ,delimiter='\n')
-np.savetxt("sa_fitness_track",sa_fitness_track,delimiter='/n')
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+if __name__ == "__main__":
+    args = experiment_args(20)
+    for run in range(args.runs):
+        start = time.time()
+        best, track = simulated_annealing([Nwt, Npv, N_batt], 10000, 100, np.empty(0))
+        fitness = objective_function(*best)
+        record_run("sa", best, fitness, track)
+        print(f"Best solution: {best}; objective: {fitness}; elapsed: {time.time() - start:.2f} s")

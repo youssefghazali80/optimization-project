@@ -1,3 +1,4 @@
+from experiment_results import experiment_args, record_run
 import random
 import numpy as np
 import time
@@ -276,28 +277,15 @@ def Genetic_algorithm(Nwt_min ,Nwt_max,Npv_min,Npv_Max ,Nbatt_Min,Nbatt_Max,pop_
 
 
     return current_generation , graph_of_ob
-#Ga_solutions=np.loadtxt("Ga_best_solutions")
-#Ga_fitness_track2=np.loadtxt("Ga_fitness_track2")
-#Ga_best_fitness = np.loadtxt("Ga_best_fitness")
-#for j in range(4):
 
-start_time =time.time()
-final_generation,graph_of_ob= Genetic_algorithm(Nwt_min ,Nwt_max,Npv_min,Npv_max ,Nbatt_min,Nbatt_max,30,0.2,0.5,0.3,100)
-fitness_value = np.empty(shape=(30 * 1))
-for i in range(len(final_generation)):
-    fitness_value[i] = objective_function(final_generation[i, 0], final_generation[i, 1], final_generation[i, 2])
-
-index_of_min_value = np.argmin(fitness_value)
-print(f"best solution is {final_generation[index_of_min_value]} and the cost function is {fitness_value[index_of_min_value]}")
-        #Ga_best_fitness = np.append(Ga_best_fitness, [fitness_value[index_of_min_value]])
-        #Ga_solutions = np.concatenate((Ga_solutions, final_generation[index_of_min_value]), axis=0)
-end_time = time.time()
-execution_time = end_time - start_time
-print(f"Execution time: {execution_time} seconds")
-
-
-
-
-# np.savetxt("Ga_best_fitness", Ga_best_fitness, delimiter='\n')
-# np.savetxt("Ga_best_solutions", Ga_solutions ,delimiter='\n')
-#np.savetxt("Ga_fitness_track2",Ga_fitness_track2,delimiter='/n')
+if __name__ == "__main__":
+    args = experiment_args(1, 100)
+    for run in range(args.runs):
+        start = time.time()
+        population, track = Genetic_algorithm(Nwt_min, Nwt_max, Npv_min, Npv_max, Nbatt_min,
+                                               Nbatt_max, 30, 0.2, 0.5, 0.3, args.iterations)
+        scores = np.array([objective_function(*member) for member in population])
+        index = int(np.argmin(scores))
+        best, fitness = population[index], scores[index]
+        record_run("Ga", best, fitness, track)
+        print(f"Best solution: {best}; objective: {fitness}; elapsed: {time.time() - start:.2f} s")

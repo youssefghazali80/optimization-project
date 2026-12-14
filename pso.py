@@ -1,3 +1,4 @@
+from experiment_results import experiment_args, record_run
 import random
 import numpy as np
 import time
@@ -217,20 +218,6 @@ def update_personal_best(solution,personal_best,fitness_values):
     return personal_best
 
 
-# load the arrays to store the data in it
-PSO_best_solutions = np.loadtxt("PSO_best_solutions")
-PSO_best_fitness = np.loadtxt("PSO_best_fitness")
-PSO_fitness_track = np.loadtxt("PSO_fitness_track")
-
-
-
-
-
-
-PSO_best_solutions = np.loadtxt("PSO_best_solutions")
-PSO_best_fitness = np.loadtxt("PSO_best_fitness")
-PSO_fitness_track = np.loadtxt("PSO_fitness_track")
-
 #defining the pso algorithm
 def PSO_alogrithm(Nwt_min ,Nwt_max,Npv_min,Npv_Max ,Nbatt_Min,Nbatt_Max,pop_size,iteration_num,PSO_fitness_track):
     start_time =time.time()
@@ -279,21 +266,12 @@ def PSO_alogrithm(Nwt_min ,Nwt_max,Npv_min,Npv_Max ,Nbatt_Min,Nbatt_Max,pop_size
 
 
 
-for k in range(20):
 
-    best_solution , best_fitness,PSO_fitness_track = PSO_alogrithm(Nwt_min,Nwt_max,Npv_min,Npv_max,Nbatt_min,Nbatt_max,30,100,PSO_fitness_track)
-    print(f"the best solution is :{best_solution}, /n the objective function is {best_fitness}")
-    PSO_best_fitness =np.append(PSO_best_fitness,[best_fitness])
-    PSO_best_solutions = np.concatenate((PSO_best_solutions,best_solution),axis=0)
-    print(k)
-
-
-
-#np.savetxt("PSO_best_fitness", PSO_best_fitness, delimiter='\n')
-#np.savetxt("PSO_best_solutions", PSO_best_solutions ,delimiter='\n')
-np.savetxt("PSO_fitness_track",PSO_fitness_track,delimiter='/n')
-
-
-
-
-
+if __name__ == "__main__":
+    args = experiment_args(20, 100)
+    for run in range(args.runs):
+        start = time.time()
+        best, fitness, track = PSO_alogrithm(Nwt_min, Nwt_max, Npv_min, Npv_max, Nbatt_min,
+                                             Nbatt_max, 30, args.iterations, np.empty(0))
+        record_run("PSO", best, fitness, track)
+        print(f"Best solution: {best}; objective: {fitness}; elapsed: {time.time() - start:.2f} s")

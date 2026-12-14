@@ -1,3 +1,4 @@
+from experiment_results import experiment_args, record_run
 import random
 import numpy as np
 import time
@@ -230,9 +231,6 @@ def learning_phase(Nwt_min ,Nwt_max,Npv_min,Npv_Max ,Nbatt_Min,Nbatt_Max,pop_siz
 
 
 
-TLBO_best_solutions = np.loadtxt("TLBO_best_solutions")
-TLBO_best_fitness = np.loadtxt("TLBO_best_fitness")
-TLBO_fitness_track = np.loadtxt("TLBO_fitness_track")
 
 def TLBO_Algorithm(Nwt_min ,Nwt_max,Npv_min,Npv_Max ,Nbatt_Min,Nbatt_Max,pop_size,num_of_iterations,TLBO_fitness_track):
     current_solution = generate_initial_solutions(Nwt_min, Nwt_max, Npv_min, Npv_Max, Nbatt_Min, Nbatt_Max, pop_size)#initializng an initial learners(solutions)
@@ -267,16 +265,12 @@ def TLBO_Algorithm(Nwt_min ,Nwt_max,Npv_min,Npv_Max ,Nbatt_Min,Nbatt_Max,pop_siz
 
 
 
-for k in range(1):
-    start_time = time.time()
-    best_solution, best_fitness, TLBO_fitness_track = TLBO_Algorithm(Nwt_min, Nwt_max, Npv_min, Npv_max, Nbatt_min,Nbatt_max, 30, 100,TLBO_fitness_track)
-    end_time =time.time()
-    print(end_time-start_time)
-    print(f"the best solution is :{best_solution[0]}, /n the objective function is {best_fitness}")
-    TLBO_best_fitness = np.append(TLBO_best_fitness,[best_fitness])
-    TLBO_best_solutions = np.concatenate((TLBO_best_solutions,best_solution[0]),axis=0)
-    print(k)
 
-#np.savetxt("TLBO_best_fitness", TLBO_best_fitness, delimiter='\n')
-#np.savetxt("TLBO_best_solutions", TLBO_best_solutions ,delimiter='\n')
-#np.savetxt("TLBO_fitness_track",TLBO_fitness_track,delimiter='/n')
+if __name__ == "__main__":
+    args = experiment_args(1, 100)
+    for run in range(args.runs):
+        start = time.time()
+        best, fitness, track = TLBO_Algorithm(Nwt_min, Nwt_max, Npv_min, Npv_max, Nbatt_min,
+                                             Nbatt_max, 30, args.iterations, np.empty(0))
+        record_run("TLBO", best, fitness, track)
+        print(f"Best solution: {best}; objective: {fitness}; elapsed: {time.time() - start:.2f} s")
