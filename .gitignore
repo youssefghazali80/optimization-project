@@ -1,0 +1,26 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.DS_Store
+
+# Generated input data and logs
+/wind_speed_data.txt
+/solar_radiation_data.txt
+/temperature_data.txt
+/power_demand_data.txt
+/Ga_best_solutions
+/Ga_best_fitness
+/Ga_fitness_track
+/Ga_fitness_track2
+/sa_best_solutions
+/sa_best_fitness
+/sa_fitness_track
+/PSO_best_solutions
+/PSO_best_fitness
+/PSO_fitness_track
+/TLBO_best_solutions
+/TLBO_best_fitness
+/TLBO_fitness_track
+/results/
